@@ -1,0 +1,109 @@
+version: "3.8"
+
+services:
+  # Redis service
+  redis:
+    image: redis:7-alpine
+    container_name: email-service-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - email-network
+
+  # Email service API
+  email-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: email-service-api
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # Server
+      NODE_ENV: production
+      PORT: 3000
+
+      # SMTP Configuration (ganti dengan kredensial Anda)
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+
+      # Email Defaults
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-noreply@yourdomain.com}
+      DEFAULT_FROM_NAME: ${DEFAULT_FROM_NAME:-Email Service}
+
+      # File Upload
+      MAX_FILE_SIZE: ${MAX_FILE_SIZE:-10485760}
+      ALLOWED_FILE_TYPES: ${ALLOWED_FILE_TYPES:-pdf,doc,docx,jpg,jpeg,png,gif,txt,csv,xlsx}
+
+      # Redis Configuration
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_DB: 0
+
+      # Queue Configuration
+      QUEUE_ATTEMPTS: ${QUEUE_ATTEMPTS:-3}
+      QUEUE_BACKOFF_TYPE: ${QUEUE_BACKOFF_TYPE:-exponential}
+      QUEUE_BACKOFF_DELAY: ${QUEUE_BACKOFF_DELAY:-5000}
+
+      # Logging
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - ./logs:/app/logs
+      - ./templates:/app/templates
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:3000/api/email/health",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - email-network
+
+  # Redis Commander (Optional - untuk monitoring Redis)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: email-service-redis-commander
+    restart: unless-stopped
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
+    networks:
+      - email-network
+    profiles:
+      - monitoring
+
+volumes:
+  redis_data:
+    driver: local
+
+networks:
+  email-network:
+    driver: bridge

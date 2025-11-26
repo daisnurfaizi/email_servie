@@ -1,0 +1,42 @@
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notification</title>
+    <style>
+      body { font-family: Arial, sans-serif; line-height: 1.6; color: #333;
+      max-width: 600px; margin: 0 auto; padding: 20px; background-color:
+      #f4f4f4; } .container { background-color: white; border-radius: 8px;
+      overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); } .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color:
+      white; padding: 30px; text-align: center; } .content { padding: 30px; }
+      .info-box { background-color: #e8f4f8; border-left: 4px solid #2196F3;
+      padding: 15px; margin: 20px 0; } .footer { background-color: #f8f8f8;
+      padding: 20px; text-align: center; font-size: 12px; color: #666; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>{{title}}</h1>
+      </div>
+      <div class="content">
+        <p>Halo {{recipientName}},</p>
+        <p>{{message}}</p>
+
+        {{#if details}}
+          <div class="info-box">
+            <strong>Details:</strong><br />
+            {{details}}
+          </div>
+        {{/if}}
+
+        <p>Terima kasih,<br />{{senderName}}</p>
+      </div>
+      <div class="footer">
+        <p>Email ini dikirim secara otomatis. Mohon tidak membalas email ini.</p>
+        <p>&copy; {{year}} {{companyName}}</p>
+      </div>
+    </div>
+  </body>
+</html>
