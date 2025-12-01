@@ -11,25 +11,51 @@ class EmailController {
    * Send email via queue (async - immediate response)
    */
   async sendEmailAsync(req: Request, res: Response): Promise<void> {
+    const files = req.files as Express.Multer.File[] | undefined;
+
     try {
       const emailData: SendEmailRequest = req.body;
-      const files = req.files as Express.Multer.File[] | undefined;
 
-      // Prepare attachments dari uploaded files
+      // Clean up empty string fields (dari multipart/form-data)
+      if (emailData.templateName === "") delete emailData.templateName;
+      if (emailData.customHtml === "") delete emailData.customHtml;
+
+      // Parse templateData jika berupa string JSON (dari multipart/form-data)
+      if (
+        emailData.templateData &&
+        typeof emailData.templateData === "string"
+      ) {
+        const templateDataString = emailData.templateData as string;
+        if (templateDataString.trim() === "") {
+          delete emailData.templateData;
+        } else {
+          try {
+            emailData.templateData = JSON.parse(templateDataString);
+          } catch (e) {
+            throw new Error("Invalid templateData JSON format");
+          }
+        }
+      }
+
+      // Prepare attachments dari uploaded files atau JSON body
       const attachments: EmailAttachment[] = [];
+
+      // From uploaded files (multipart/form-data)
       if (files && files.length > 0) {
-        // Convert files to base64 untuk queue (karena file path temporary)
+        // Convert files to base64 string untuk queue (karena Buffer tidak bisa di-serialize ke Redis)
         for (const file of files) {
           const content = await fs.readFile(file.path);
           attachments.push({
             filename: file.originalname,
-            content: content,
+            content: content.toString("base64"), // Convert Buffer to base64 string
             contentType: file.mimetype,
           });
         }
+      }
 
-        // Clean up uploaded files setelah convert
-        await this.cleanupFiles(files);
+      // From JSON body (attachments already in base64)
+      if (emailData.attachments && emailData.attachments.length > 0) {
+        attachments.push(...emailData.attachments);
       }
 
       // Prepare job data
@@ -37,6 +63,8 @@ class EmailController {
         to: emailData.to,
         subject: emailData.subject,
         text: emailData.text,
+        from: emailData.from,
+        fromName: emailData.fromName,
         cc: emailData.cc,
         bcc: emailData.bcc,
         replyTo: emailData.replyTo,
@@ -65,6 +93,11 @@ class EmailController {
         message: "Failed to queue email",
         error: error instanceof Error ? error.message : "Unknown error",
       });
+    } finally {
+      // Clean up uploaded files setelah convert (di finally agar selalu dijalankan)
+      if (files && files.length > 0) {
+        await this.cleanupFiles(files);
+      }
     }
   }
 
@@ -76,14 +109,51 @@ class EmailController {
       const emailData: SendEmailRequest = req.body;
       const files = req.files as Express.Multer.File[] | undefined;
 
-      // Prepare attachments dari uploaded files
+      // Clean up empty string fields (dari multipart/form-data)
+      if (emailData.templateName === "") delete emailData.templateName;
+      if (emailData.customHtml === "") delete emailData.customHtml;
+
+      // Parse templateData jika berupa string JSON (dari multipart/form-data)
+      if (
+        emailData.templateData &&
+        typeof emailData.templateData === "string"
+      ) {
+        const templateDataString = emailData.templateData as string;
+        if (templateDataString.trim() === "") {
+          delete emailData.templateData;
+        } else {
+          try {
+            emailData.templateData = JSON.parse(templateDataString);
+          } catch (e) {
+            throw new Error("Invalid templateData JSON format");
+          }
+        }
+      }
+
+      // Prepare attachments dari uploaded files atau JSON body
       const attachments: EmailAttachment[] = [];
+
+      // From uploaded files (multipart/form-data) - use file path
       if (files && files.length > 0) {
         for (const file of files) {
           attachments.push({
             filename: file.originalname,
             path: file.path,
             contentType: file.mimetype,
+          });
+        }
+      }
+
+      // From JSON body (attachments in base64) - convert to Buffer
+      if (emailData.attachments && emailData.attachments.length > 0) {
+        for (const attachment of emailData.attachments) {
+          attachments.push({
+            filename: attachment.filename,
+            content:
+              typeof attachment.content === "string"
+                ? Buffer.from(attachment.content, "base64")
+                : attachment.content,
+            contentType: attachment.contentType,
           });
         }
       }
@@ -99,6 +169,8 @@ class EmailController {
           emailData.templateName,
           emailData.templateData,
           {
+            from: emailData.from,
+            fromName: emailData.fromName,
             cc: emailData.cc,
             bcc: emailData.bcc,
             replyTo: emailData.replyTo,
@@ -114,6 +186,8 @@ class EmailController {
           emailData.customHtml,
           emailData.templateData || {},
           {
+            from: emailData.from,
+            fromName: emailData.fromName,
             cc: emailData.cc,
             bcc: emailData.bcc,
             replyTo: emailData.replyTo,
@@ -127,6 +201,8 @@ class EmailController {
           to: emailData.to,
           subject: emailData.subject,
           text: emailData.text,
+          from: emailData.from,
+          fromName: emailData.fromName,
           cc: emailData.cc,
           bcc: emailData.bcc,
           replyTo: emailData.replyTo,
