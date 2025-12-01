@@ -3,6 +3,8 @@ export interface EmailJobData {
   subject: string;
   html?: string;
   text?: string;
+  from?: string; // Custom FROM email address
+  fromName?: string; // Custom FROM display name
   cc?: string | string[];
   bcc?: string | string[];
   replyTo?: string;
@@ -36,7 +38,7 @@ export interface JobInfo {
   id: string;
   status: JobStatus;
   progress?: number;
-  data?: EmailJobData;
+  data?: EmailJobData | any; // Allow any for custom summary data
   result?: EmailJobResult;
   failedReason?: string;
   attemptsMade?: number;
