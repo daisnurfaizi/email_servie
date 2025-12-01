@@ -21,6 +21,15 @@ emailQueue.process(async (job: Job<EmailJobData>) => {
   await job.progress(10);
 
   try {
+    // Convert base64 attachments back to Buffer
+    const attachments = data.attachments?.map((attachment) => ({
+      ...attachment,
+      content:
+        typeof attachment.content === "string"
+          ? Buffer.from(attachment.content, "base64")
+          : attachment.content,
+    }));
+
     let result;
 
     // Kirim email berdasarkan tipe
@@ -34,11 +43,13 @@ emailQueue.process(async (job: Job<EmailJobData>) => {
         data.templateName,
         data.templateData,
         {
+          from: data.from,
+          fromName: data.fromName,
           cc: data.cc,
           bcc: data.bcc,
           replyTo: data.replyTo,
           text: data.text,
-          attachments: data.attachments,
+          attachments: attachments,
         }
       );
     } else if (data.customHtml) {
@@ -51,11 +62,13 @@ emailQueue.process(async (job: Job<EmailJobData>) => {
         data.customHtml,
         data.templateData || {},
         {
+          from: data.from,
+          fromName: data.fromName,
           cc: data.cc,
           bcc: data.bcc,
           replyTo: data.replyTo,
           text: data.text,
-          attachments: data.attachments,
+          attachments: attachments,
         }
       );
     } else {
@@ -67,10 +80,11 @@ emailQueue.process(async (job: Job<EmailJobData>) => {
         subject: data.subject,
         html: data.html,
         text: data.text,
+        from: data.from,
         cc: data.cc,
         bcc: data.bcc,
         replyTo: data.replyTo,
-        attachments: data.attachments,
+        attachments: attachments,
       });
     }
 
