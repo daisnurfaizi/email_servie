@@ -41,10 +41,21 @@ class EmailService {
    */
   async sendEmail(options: EmailOptions): Promise<EmailResponse> {
     try {
+      // Build FROM field: use custom if provided, otherwise use defaults
+      let fromField: string;
+      if (options.from && options.fromName) {
+        // Both email and name provided
+        fromField = `${options.fromName} <${options.from}>`;
+      } else if (options.from) {
+        // Only email provided
+        fromField = options.from;
+      } else {
+        // Use defaults
+        fromField = `${config.email.defaultFromName} <${config.email.defaultFrom}>`;
+      }
+
       const mailOptions = {
-        from:
-          options.from ||
-          `${config.email.defaultFromName} <${config.email.defaultFrom}>`,
+        from: fromField,
         to: Array.isArray(options.to) ? options.to.join(", ") : options.to,
         cc: options.cc
           ? Array.isArray(options.cc)
