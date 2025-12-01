@@ -1,6 +1,8 @@
 import swaggerJsdoc from "swagger-jsdoc";
 import config from "./config";
 
+// Always read from source files for JSDoc comments
+// Source files are copied to Docker image for this purpose
 const options: swaggerJsdoc.Options = {
   definition: {
     openapi: "3.0.0",
@@ -68,6 +70,19 @@ API service untuk mengirim email dengan dukungan:
               description: "Email subject",
               example: "Welcome to Our Platform",
             },
+            from: {
+              type: "string",
+              format: "email",
+              description:
+                "Custom FROM email address (optional, uses default if not provided)",
+              example: "custom@yourdomain.com",
+            },
+            fromName: {
+              type: "string",
+              description:
+                "Custom FROM display name (optional, uses default if not provided)",
+              example: "Custom Sender Name",
+            },
             text: {
               type: "string",
               description: "Plain text email body",
@@ -110,6 +125,31 @@ API service untuk mengirim email dengan dukungan:
               type: "string",
               description: "Custom HTML content with Handlebars syntax",
               example: "<h1>Hello {{name}}</h1><p>Welcome to {{appName}}!</p>",
+            },
+            attachments: {
+              type: "array",
+              description: "Email attachments (base64 encoded)",
+              items: {
+                type: "object",
+                required: ["filename", "content"],
+                properties: {
+                  filename: {
+                    type: "string",
+                    description: "Attachment filename",
+                    example: "document.pdf",
+                  },
+                  content: {
+                    type: "string",
+                    description: "Base64 encoded file content",
+                    example: "JVBERi0xLjQKJeLjz9MKMy...",
+                  },
+                  contentType: {
+                    type: "string",
+                    description: "MIME type of the file",
+                    example: "application/pdf",
+                  },
+                },
+              },
             },
           },
         },

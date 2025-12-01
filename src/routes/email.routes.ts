@@ -29,39 +29,72 @@ const router = Router();
  *                 subject: "Test Email"
  *                 text: "This is a plain text email"
  *             customHtml:
- *               summary: Custom HTML email
+ *               summary: Custom HTML email with custom sender
  *               value:
  *                 to: ["user1@example.com", "user2@example.com"]
  *                 subject: "Welcome Email"
+ *                 from: "welcome@mycompany.com"
+ *                 fromName: "Welcome Team"
  *                 customHtml: "<h1>Hello {{name}}</h1><p>Welcome to {{appName}}!</p>"
  *                 templateData:
  *                   name: "John Doe"
  *                   appName: "My Application"
  *             templateEmail:
- *               summary: Template-based email
+ *               summary: Template-based email with custom sender
  *               value:
  *                 to: "user@example.com"
  *                 subject: "Welcome to Our Platform"
+ *                 from: "support@mycompany.com"
+ *                 fromName: "My Company Support"
  *                 templateName: "welcome"
  *                 templateData:
  *                   title: "Welcome!"
  *                   name: "John Doe"
  *                   message: "Thank you for joining us!"
+ *             emailWithAttachment:
+ *               summary: Email with base64 attachment (JSON)
+ *               value:
+ *                 to: "user@example.com"
+ *                 subject: "Document Attached"
+ *                 text: "Please find the attached document"
+ *                 attachments:
+ *                   - filename: "document.pdf"
+ *                     content: "JVBERi0xLjQKJeLjz9MK..."
+ *                     contentType: "application/pdf"
  *         multipart/form-data:
  *           schema:
  *             type: object
  *             properties:
  *               to:
  *                 type: string
+ *                 description: Recipient email address (for multiple recipients, use comma-separated or JSON array string)
  *               subject:
  *                 type: string
+ *                 description: Email subject line
  *               text:
  *                 type: string
+ *                 description: Plain text email body (optional if customHtml is provided)
+ *               from:
+ *                 type: string
+ *                 description: Custom sender email address (optional)
+ *               fromName:
+ *                 type: string
+ *                 description: Custom sender name (e.g., "Welcome Team")
+ *               customHtml:
+ *                 type: string
+ *                 description: Custom HTML content with Handlebars template support (e.g., "<h1>Hello {{name}}</h1>")
+ *               templateData:
+ *                 type: string
+ *                 description: JSON string of template variables (e.g., '{"name":"John","appName":"MyApp"}')
+ *               templateName:
+ *                 type: string
+ *                 description: Predefined template name (alternative to customHtml)
  *               attachments:
  *                 type: array
  *                 items:
  *                   type: string
  *                   format: binary
+ *                 description: File attachments to include
  *     responses:
  *       200:
  *         description: Email sent successfully
@@ -104,11 +137,29 @@ router.post(
  *           schema:
  *             $ref: '#/components/schemas/EmailRequest'
  *           examples:
- *             asyncEmail:
- *               summary: Async email with template
+ *             textEmail:
+ *               summary: Plain text email
  *               value:
  *                 to: "user@example.com"
  *                 subject: "Welcome!"
+ *                 text: "Hello from our service"
+ *             asyncWithAttachment:
+ *               summary: Email with base64 attachment
+ *               value:
+ *                 to: "user@example.com"
+ *                 subject: "Document Attached"
+ *                 text: "Please find attached document"
+ *                 attachments:
+ *                   - filename: "document.pdf"
+ *                     content: "JVBERi0xLjQKJeLjz9MK..."
+ *                     contentType: "application/pdf"
+ *             customSenderTemplate:
+ *               summary: Custom sender with HTML template
+ *               value:
+ *                 to: "user@example.com"
+ *                 subject: "Welcome!"
+ *                 from: "noreply@mycompany.com"
+ *                 fromName: "My Company"
  *                 customHtml: "<h1>Hello {{name}}</h1>"
  *                 templateData:
  *                   name: "John"
@@ -118,15 +169,34 @@ router.post(
  *             properties:
  *               to:
  *                 type: string
+ *                 description: Recipient email address (for multiple recipients, use comma-separated or JSON array string)
  *               subject:
  *                 type: string
+ *                 description: Email subject line
  *               text:
  *                 type: string
+ *                 description: Plain text email body (optional if customHtml is provided)
+ *               from:
+ *                 type: string
+ *                 description: Custom sender email address (optional)
+ *               fromName:
+ *                 type: string
+ *                 description: Custom sender name (e.g., "Welcome Team")
+ *               customHtml:
+ *                 type: string
+ *                 description: Custom HTML content with Handlebars template support (e.g., "<h1>Hello {{name}}</h1>")
+ *               templateData:
+ *                 type: string
+ *                 description: JSON string of template variables (e.g., '{"name":"John","appName":"MyApp"}')
+ *               templateName:
+ *                 type: string
+ *                 description: Predefined template name (alternative to customHtml)
  *               attachments:
  *                 type: array
  *                 items:
  *                   type: string
  *                   format: binary
+ *                 description: File attachments to include
  *     responses:
  *       202:
  *         description: Email queued successfully
