@@ -11,6 +11,7 @@ export interface EmailOptions {
   html?: string;
   text?: string;
   from?: string;
+  fromName?: string; // Custom FROM display name
   cc?: string | string[];
   bcc?: string | string[];
   attachments?: EmailAttachment[];
@@ -26,10 +27,13 @@ export interface EmailTemplate {
 export interface SendEmailRequest extends EmailTemplate {
   to: string | string[];
   subject: string;
+  from?: string; // Custom FROM email address
+  fromName?: string; // Custom FROM display name
   cc?: string | string[];
   bcc?: string | string[];
   replyTo?: string;
   text?: string;
+  attachments?: EmailAttachment[]; // Support attachments via JSON (base64)
 }
 
 export interface EmailResponse {
