@@ -65,7 +65,16 @@ class QueueService {
         id: job.id!.toString(),
         status: state as JobStatus,
         progress: typeof progress === "number" ? progress : undefined,
-        data: job.data,
+        data: {
+          to: job.data.to,
+          subject: job.data.subject,
+          from: job.data.from,
+          fromName: job.data.fromName,
+          // Don't return large fields like attachments to avoid slow response
+          hasAttachments: !!(
+            job.data.attachments && job.data.attachments.length > 0
+          ),
+        },
         attemptsMade: job.attemptsMade,
         createdAt: new Date(job.timestamp),
         processedAt: job.processedOn ? new Date(job.processedOn) : undefined,
