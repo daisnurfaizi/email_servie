@@ -10,3 +10,4 @@ coverage/
 *.swo
 .env
 .env.production
+docker-compose.yaml

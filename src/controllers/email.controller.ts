@@ -62,6 +62,7 @@ class EmailController {
       const jobData: EmailJobData = {
         to: emailData.to,
         subject: emailData.subject,
+        websiteName: emailData.websiteName,
         text: emailData.text,
         from: emailData.from,
         fromName: emailData.fromName,
@@ -333,6 +334,48 @@ class EmailController {
       res.status(503).json({
         success: false,
         message: "Email service health check failed",
+        error: error instanceof Error ? error.message : "Unknown error",
+      });
+    }
+  }
+
+  /**
+   * Get detailed queue metrics
+   */
+  async getQueueMetrics(req: Request, res: Response): Promise<void> {
+    try {
+      const stats = await queueService.getQueueStats();
+
+      // Get job counts by status
+      const jobCounts = await queueService.getJobCounts();
+
+      res.status(200).json({
+        success: true,
+        metrics: {
+          ...stats,
+          jobs: jobCounts,
+          performance: {
+            completedRate:
+              (jobCounts.completed /
+                (jobCounts.waiting +
+                  jobCounts.active +
+                  jobCounts.completed +
+                  jobCounts.failed)) *
+                100 || 0,
+            failureRate:
+              (jobCounts.failed / (jobCounts.completed + jobCounts.failed)) *
+                100 || 0,
+          },
+          timestamp: new Date().toISOString(),
+        },
+      });
+    } catch (error) {
+      logger.error("Error getting queue metrics", {
+        error: error instanceof Error ? error.message : "Unknown error",
+      });
+      res.status(500).json({
+        success: false,
+        message: "Failed to get queue metrics",
         error: error instanceof Error ? error.message : "Unknown error",
       });
     }

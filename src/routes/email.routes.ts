@@ -27,40 +27,15 @@ const router = Router();
  *               value:
  *                 to: "user@example.com"
  *                 subject: "Test Email"
+ *                 websiteName: "MyWebsite"
  *                 text: "This is a plain text email"
- *             customHtml:
- *               summary: Custom HTML email with custom sender
- *               value:
- *                 to: ["user1@example.com", "user2@example.com"]
- *                 subject: "Welcome Email"
- *                 from: "welcome@mycompany.com"
- *                 fromName: "Welcome Team"
- *                 customHtml: "<h1>Hello {{name}}</h1><p>Welcome to {{appName}}!</p>"
- *                 templateData:
- *                   name: "John Doe"
- *                   appName: "My Application"
- *             templateEmail:
- *               summary: Template-based email with custom sender
- *               value:
- *                 to: "user@example.com"
- *                 subject: "Welcome to Our Platform"
- *                 from: "support@mycompany.com"
- *                 fromName: "My Company Support"
- *                 templateName: "welcome"
- *                 templateData:
- *                   title: "Welcome!"
- *                   name: "John Doe"
- *                   message: "Thank you for joining us!"
  *             emailWithAttachment:
- *               summary: Email with base64 attachment (JSON)
+ *               summary: Email with base64 attachment
  *               value:
  *                 to: "user@example.com"
  *                 subject: "Document Attached"
+ *                 websiteName: "MyWebsite"
  *                 text: "Please find the attached document"
- *                 attachments:
- *                   - filename: "document.pdf"
- *                     content: "JVBERi0xLjQKJeLjz9MK..."
- *                     contentType: "application/pdf"
  *         multipart/form-data:
  *           schema:
  *             type: object
@@ -142,12 +117,14 @@ router.post(
  *               value:
  *                 to: "user@example.com"
  *                 subject: "Welcome!"
+ *                 websiteName: "MyWebsite"
  *                 text: "Hello from our service"
  *             asyncWithAttachment:
  *               summary: Email with base64 attachment
  *               value:
  *                 to: "user@example.com"
  *                 subject: "Document Attached"
+ *                 websiteName: "MyWebsite"
  *                 text: "Please find attached document"
  *                 attachments:
  *                   - filename: "document.pdf"
@@ -158,6 +135,7 @@ router.post(
  *               value:
  *                 to: "user@example.com"
  *                 subject: "Welcome!"
+ *                 websiteName: "MyWebsite"
  *                 from: "noreply@mycompany.com"
  *                 fromName: "My Company"
  *                 customHtml: "<h1>Hello {{name}}</h1>"
@@ -331,6 +309,59 @@ router.post("/job/:jobId/retry", emailController.retryJob);
  *               $ref: '#/components/schemas/Error'
  */
 router.get("/queue/stats", emailController.getQueueStats);
+
+/**
+ * @swagger
+ * /api/email/queue/metrics:
+ *   get:
+ *     summary: Get detailed queue metrics
+ *     description: Get detailed queue metrics including job counts, completion rates, and performance statistics.
+ *     tags: [Queue]
+ *     responses:
+ *       200:
+ *         description: Queue metrics retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 metrics:
+ *                   type: object
+ *                   properties:
+ *                     jobs:
+ *                       type: object
+ *                       properties:
+ *                         waiting:
+ *                           type: number
+ *                         active:
+ *                           type: number
+ *                         completed:
+ *                           type: number
+ *                         failed:
+ *                           type: number
+ *                         delayed:
+ *                           type: number
+ *                         paused:
+ *                           type: number
+ *                     performance:
+ *                       type: object
+ *                       properties:
+ *                         completedRate:
+ *                           type: number
+ *                         failureRate:
+ *                           type: number
+ *                     timestamp:
+ *                       type: string
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.get("/queue/metrics", emailController.getQueueMetrics);
 
 /**
  * @swagger

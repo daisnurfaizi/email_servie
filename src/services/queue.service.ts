@@ -68,6 +68,7 @@ class QueueService {
         data: {
           to: job.data.to,
           subject: job.data.subject,
+          websiteName: job.data.websiteName,
           from: job.data.from,
           fromName: job.data.fromName,
           // Don't return large fields like attachments to avoid slow response
@@ -120,6 +121,37 @@ class QueueService {
       };
     } catch (error) {
       logger.error("Failed to get queue stats", {
+        error: error instanceof Error ? error.message : "Unknown error",
+      });
+      throw error;
+    }
+  }
+
+  /**
+   * Get job counts by status
+   */
+  async getJobCounts() {
+    try {
+      const [waiting, active, completed, failed, delayed, paused] =
+        await Promise.all([
+          emailQueue.getWaitingCount(),
+          emailQueue.getActiveCount(),
+          emailQueue.getCompletedCount(),
+          emailQueue.getFailedCount(),
+          emailQueue.getDelayedCount(),
+          emailQueue.getPausedCount(),
+        ]);
+
+      return {
+        waiting,
+        active,
+        completed,
+        failed,
+        delayed,
+        paused,
+      };
+    } catch (error) {
+      logger.error("Failed to get job counts", {
         error: error instanceof Error ? error.message : "Unknown error",
       });
       throw error;

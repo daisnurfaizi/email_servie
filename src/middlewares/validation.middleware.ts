@@ -8,6 +8,7 @@ export const sendEmailSchema = Joi.object({
     )
     .required(),
   subject: Joi.string().min(1).max(500).required(),
+  websiteName: Joi.string().min(1).max(100).required(),
   from: Joi.string().email().optional(),
   fromName: Joi.string().max(100).optional(),
   text: Joi.string().optional(),

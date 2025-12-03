@@ -55,7 +55,7 @@ API service untuk mengirim email dengan dukungan:
       schemas: {
         EmailRequest: {
           type: "object",
-          required: ["to", "subject"],
+          required: ["to", "subject", "websiteName"],
           properties: {
             to: {
               oneOf: [
@@ -69,6 +69,12 @@ API service untuk mengirim email dengan dukungan:
               type: "string",
               description: "Email subject",
               example: "Welcome to Our Platform",
+            },
+            websiteName: {
+              type: "string",
+              description:
+                "Website or application name (required for monitoring)",
+              example: "MyWebsite",
             },
             from: {
               type: "string",

@@ -7,6 +7,7 @@ import emailRoutes from "./routes/email.routes";
 import { requestLogger } from "./middlewares/logger.middleware";
 import logger from "./utils/logger";
 import "./workers/email.worker"; // Initialize queue worker
+import { bullBoardAdapter, bullBoardAuth } from "./config/bull-board"; // Bull Board monitoring
 import fs from "fs";
 import path from "path";
 
@@ -52,6 +53,9 @@ app.get("/api-docs.json", (req: Request, res: Response) => {
   res.send(swaggerSpec);
 });
 
+// Bull Board - Queue Monitoring Dashboard (Protected)
+app.use("/admin/queues", bullBoardAuth, bullBoardAdapter.getRouter());
+
 // Routes
 app.use("/api/email", emailRoutes);
 
@@ -62,6 +66,7 @@ app.get("/", (req: Request, res: Response) => {
     message: "Email Service API",
     version: "2.0.0",
     documentation: `http://localhost:${config.port}/api-docs`,
+    monitoring: `http://localhost:${config.port}/admin/queues`,
     endpoints: {
       sendEmailSync: "POST /api/email/send",
       sendEmailAsync: "POST /api/email/send-async",
@@ -69,6 +74,7 @@ app.get("/", (req: Request, res: Response) => {
       retryJob: "POST /api/email/job/:jobId/retry",
       queueStats: "GET /api/email/queue/stats",
       healthCheck: "GET /api/email/health",
+      queueMonitoring: "GET /admin/queues",
     },
   });
 });
@@ -114,6 +120,7 @@ app.listen(PORT, () => {
   console.log(`📝 Logs directory: ${logsDir}`);
   console.log(`⚡ Queue worker: Active`);
   console.log(`📚 API Documentation: http://localhost:${PORT}/api-docs`);
+  console.log(`📊 Queue Monitoring: http://localhost:${PORT}/admin/queues`);
 });
 
 export default app;

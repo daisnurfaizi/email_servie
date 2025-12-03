@@ -61,6 +61,10 @@ services:
 
       # Logging
       LOG_LEVEL: ${LOG_LEVEL:-info}
+
+      # Monitoring Authentication
+      MONITORING_USERNAME: ${MONITORING_USERNAME:-admin}
+      MONITORING_PASSWORD: ${MONITORING_PASSWORD}
     volumes:
       - ./logs:/app/logs
       - ./templates:/app/templates

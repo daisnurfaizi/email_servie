@@ -35,6 +35,10 @@ interface Config {
       delay: number;
     };
   };
+  monitoring: {
+    username: string;
+    password: string;
+  };
 }
 
 const config: Config = {
@@ -72,6 +76,10 @@ const config: Config = {
       type: process.env.QUEUE_BACKOFF_TYPE || "exponential",
       delay: parseInt(process.env.QUEUE_BACKOFF_DELAY || "5000", 10),
     },
+  },
+  monitoring: {
+    username: process.env.MONITORING_USERNAME || "admin",
+    password: process.env.MONITORING_PASSWORD || "",
   },
 };
 

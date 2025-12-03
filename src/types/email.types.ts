@@ -29,6 +29,7 @@ export interface SendEmailRequest extends EmailTemplate {
   subject: string;
   from?: string; // Custom FROM email address
   fromName?: string; // Custom FROM display name
+  websiteName: string; // Required: Website/App name for monitoring
   cc?: string | string[];
   bcc?: string | string[];
   replyTo?: string;

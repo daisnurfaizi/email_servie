@@ -1,6 +1,7 @@
 export interface EmailJobData {
   to: string | string[];
   subject: string;
+  websiteName: string; // Required: Website/App name for monitoring
   html?: string;
   text?: string;
   from?: string; // Custom FROM email address
