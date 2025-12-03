@@ -5,6 +5,7 @@ dotenv.config();
 interface Config {
   port: number;
   nodeEnv: string;
+  hostUrl: string;
   smtp: {
     host: string;
     port: number;
@@ -44,6 +45,8 @@ interface Config {
 const config: Config = {
   port: parseInt(process.env.PORT || "3000", 10),
   nodeEnv: process.env.NODE_ENV || "development",
+  hostUrl:
+    process.env.HOST_URL || `http://localhost:${process.env.PORT || "3000"}`,
   smtp: {
     host: process.env.SMTP_HOST || "smtp.gmail.com",
     port: parseInt(process.env.SMTP_PORT || "587", 10),

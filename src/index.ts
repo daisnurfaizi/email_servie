@@ -65,8 +65,8 @@ app.get("/", (req: Request, res: Response) => {
     success: true,
     message: "Email Service API",
     version: "2.0.0",
-    documentation: `http://localhost:${config.port}/api-docs`,
-    monitoring: `http://localhost:${config.port}/admin/queues`,
+    documentation: `${config.hostUrl}/api-docs`,
+    monitoring: `${config.hostUrl}/admin/queues`,
     endpoints: {
       sendEmailSync: "POST /api/email/send",
       sendEmailAsync: "POST /api/email/send-async",
@@ -119,8 +119,8 @@ app.listen(PORT, () => {
   console.log(`🔴 Redis: ${config.redis.host}:${config.redis.port}`);
   console.log(`📝 Logs directory: ${logsDir}`);
   console.log(`⚡ Queue worker: Active`);
-  console.log(`📚 API Documentation: http://localhost:${PORT}/api-docs`);
-  console.log(`📊 Queue Monitoring: http://localhost:${PORT}/admin/queues`);
+  console.log(`📚 API Documentation: ${config.hostUrl}/api-docs`);
+  console.log(`📊 Queue Monitoring: ${config.hostUrl}/admin/queues`);
 });
 
 export default app;
