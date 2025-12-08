@@ -29,13 +29,25 @@ API service untuk mengirim email dengan dukungan:
     },
     servers: [
       {
-        url: `http://localhost:${config.port}`,
-        description: "Development server",
+        url: config.hostUrl,
+        description: "Development server (Local)",
       },
-      {
-        url: "https://api.yourdomain.com",
-        description: "Production server",
-      },
+      ...(config.hostUrlStaging
+        ? [
+            {
+              url: config.hostUrlStaging,
+              description: "Staging server",
+            },
+          ]
+        : []),
+      ...(config.hostUrlProduction
+        ? [
+            {
+              url: config.hostUrlProduction,
+              description: "Production server",
+            },
+          ]
+        : []),
     ],
     tags: [
       {

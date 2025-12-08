@@ -29,6 +29,19 @@ if (!fs.existsSync(uploadsDir)) {
 const templatesDir = path.join(__dirname, "../templates");
 if (!fs.existsSync(templatesDir)) {
   fs.mkdirSync(templatesDir, { recursive: true });
+  logger.warn("Templates directory created. Please add your template files.");
+} else {
+  // Verify template files exist
+  const requiredTemplates = ["welcome.hbs", "notification.hbs"];
+  const missingTemplates = requiredTemplates.filter(
+    (template) => !fs.existsSync(path.join(templatesDir, template))
+  );
+
+  if (missingTemplates.length > 0) {
+    logger.warn(`Missing template files: ${missingTemplates.join(", ")}`);
+  } else {
+    logger.info(`Templates verified: ${requiredTemplates.join(", ")} found`);
+  }
 }
 
 // Create logs directory if not exists
